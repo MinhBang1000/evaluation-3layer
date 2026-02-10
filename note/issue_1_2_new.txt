@@ -1,0 +1,96 @@
+LAYER 1 ONLY AGAIN
+(agent_defense) bang@HSNL:~/workspace/testbed$ python evaluate_layers.py   --test-data processed/test_processed.jsonl   --test-mode 1
+================================================================================
+🔬 MULTI-LAYER DETECTION EVALUATION
+================================================================================
+
+📂 Loading test data from processed/test_processed.jsonl...
+✅ Loaded 5,445 samples
+   Benign: 2,744 (50.4%)
+   Malicious: 2,701 (49.6%)
+
+================================================================================
+⚙️  EVALUATING CONFIGURATION
+================================================================================
+   Config: config/detection_config.yaml
+   Test mode: 1
+
+📥 Loading layer1...
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 134/134 [00:00<00:00, 4421.00it/s, Materializing param=layers.21.mlp_norm.weight]
+ModernBertModel LOAD REPORT from: models/layer1/answerdotai_ModernBERT-base_finetuned
+Key               | Status     | Details
+------------------+------------+--------
+head.norm.weight  | UNEXPECTED |        
+head.dense.weight | UNEXPECTED |        
+classifier.bias   | UNEXPECTED |        
+classifier.weight | UNEXPECTED |        
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+✅ Layer 1 loaded (Autoencoder)
+   BERT encoder: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.120000
+
+================================================================================
+🚀 DETECTION PIPELINE INITIALIZED
+================================================================================
+   Test Mode: 1 - layer1_only
+   Description: Test Layer 1 (Autoencoder) alone on full test set
+   Strategy: individual
+   Layers: layer1
+   Loaded layers: 1
+================================================================================
+
+
+🔍 Running detection on 5,445 samples...
+   Strategy: individual
+   Layers: layer1
+Detecting (layer1): 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 43/43 [02:46<00:00,  3.87s/batch]
+
+================================================================================
+📊 EVALUATION RESULTS
+================================================================================
+
+Test Mode: layer1_only (ID: 1)
+Strategy: individual
+
+============================================================
+CLASSIFICATION METRICS
+============================================================
+
+Confusion Matrix:
+                 Predicted
+              Benign  Malicious
+   Actual Benign    2580        164
+          Malicious       2       2699
+
+Performance Metrics:
+   Accuracy:  0.9695
+   Precision: 0.9427
+   Recall:    0.9993
+   F1 Score:  0.9702
+
+Error Rates:
+   FPR (False Positive Rate): 0.0598
+   FNR (False Negative Rate): 0.0007
+
+============================================================
+
+================================================================================
+LAYER STATISTICS
+================================================================================
+
+📊 layer1:
+   processed: 5,445
+   detected: 2,863
+   detection_rate: 0.5258
+   time: 166.20s
+
+================================================================================
+
+💾 Results saved to: results/evaluation_results.json
+
+================================================================================
+✅ EVALUATION COMPLETED
+================================================================================

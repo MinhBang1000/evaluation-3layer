@@ -1,0 +1,1135 @@
+(agent_defense) bang@HSNL:~/workspace/testbed$ python evaluate_layers.py --list-modes
+📥 Loading layer1...
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 134/134 [00:00<00:00, 4422.98it/s, Materializing param=layers.21.mlp_norm.weight]
+ModernBertModel LOAD REPORT from: models/layer1/answerdotai_ModernBERT-base_finetuned
+Key               | Status     | Details
+------------------+------------+--------
+head.norm.weight  | UNEXPECTED |        
+head.dense.weight | UNEXPECTED |        
+classifier.weight | UNEXPECTED |        
+classifier.bias   | UNEXPECTED |        
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+✅ Layer 1 loaded (Autoencoder)
+   BERT encoder: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.167588
+📥 Loading layer2...
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████| 138/138 [00:00<00:00, 4241.70it/s, Materializing param=model.layers.21.mlp_norm.weight]
+✅ Layer 2 loaded (Classifier)
+   Model: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.5
+
+================================================================================
+🚀 DETECTION PIPELINE INITIALIZED
+================================================================================
+   Test Mode: 10 - layer1_to_layer2
+   Description: Sequential: Layer 1 screens → Layer 2 confirms suspicious samples
+   Strategy: chained
+   Layers: layer1 → layer2
+   Loaded layers: 2
+================================================================================
+
+
+================================================================================
+AVAILABLE TEST MODES
+================================================================================
+
+✅ Mode 1: layer1_only
+   Description: Test Layer 1 (Autoencoder) alone on full test set
+   Strategy: individual
+   Layers: layer1
+
+✅ Mode 2: layer2_only
+   Description: Test Layer 2 (Classifier) alone on full test set
+   Strategy: individual
+   Layers: layer2
+
+❌ Mode 3: layer3_only
+   Description: Test Layer 3 alone on full test set
+   Strategy: individual
+   Layers: layer3
+
+✅ Mode 10: layer1_to_layer2
+   Description: Sequential: Layer 1 screens → Layer 2 confirms suspicious samples
+   Strategy: chained
+   Layers: layer1 → layer2
+
+❌ Mode 11: layer1_to_layer2_to_layer3
+   Description: Sequential: Layer 1 → Layer 2 → Layer 3 (full chain)
+   Strategy: chained
+   Layers: layer1 → layer2 → layer3
+
+❌ Mode 12: layer2_to_layer1
+   Description: Sequential: Layer 2 screens → Layer 1 confirms (reversed order)
+   Strategy: chained
+   Layers: layer2 → layer1
+
+❌ Mode 20: early_exit_all
+   Description: Traditional early exit: Stop at first layer that detects attack
+   Strategy: early_exit
+   Layers: layer1 → layer2 → layer3
+
+✅ Mode 30: ensemble_or
+   Description: Ensemble OR: Attack if ANY layer detects
+   Strategy: ensemble
+   Layers: layer1 → layer2
+
+❌ Mode 31: ensemble_and
+   Description: Ensemble AND: Attack if ALL layers detect
+   Strategy: ensemble
+   Layers: layer1 → layer2
+
+❌ Mode 32: ensemble_vote
+   Description: Ensemble VOTE: Attack if majority detects
+   Strategy: ensemble
+   Layers: layer1 → layer2
+
+================================================================================
+(agent_defense) bang@HSNL:~/workspace/testbed$ python evaluate_layers.py --test-data processed/test_processed.jsonl --test-mode 1
+================================================================================
+🔬 MULTI-LAYER DETECTION EVALUATION
+================================================================================
+
+📂 Loading test data from processed/test_processed.jsonl...
+✅ Loaded 5,445 samples
+   Benign: 2,744 (50.4%)
+   Malicious: 2,701 (49.6%)
+
+================================================================================
+⚙️  EVALUATING CONFIGURATION
+================================================================================
+   Config: config/detection_config.yaml
+   Test mode override: 1
+
+📥 Loading layer1...
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 134/134 [00:00<00:00, 4683.09it/s, Materializing param=layers.21.mlp_norm.weight]
+ModernBertModel LOAD REPORT from: models/layer1/answerdotai_ModernBERT-base_finetuned
+Key               | Status     | Details
+------------------+------------+--------
+head.norm.weight  | UNEXPECTED |        
+classifier.bias   | UNEXPECTED |        
+classifier.weight | UNEXPECTED |        
+head.dense.weight | UNEXPECTED |        
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+✅ Layer 1 loaded (Autoencoder)
+   BERT encoder: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.167588
+
+================================================================================
+🚀 DETECTION PIPELINE INITIALIZED
+================================================================================
+   Test Mode: 1 - layer1_only
+   Description: Test Layer 1 (Autoencoder) alone on full test set
+   Strategy: individual
+   Layers: layer1
+   Loaded layers: 1
+================================================================================
+
+
+🔍 Running detection on 5445 samples...
+Detecting: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 171/171 [02:47<00:00,  1.02batch/s]
+
+📊 Computing final metrics...
+
+✅ Evaluation completed
+
+================================================================================
+📊 EVALUATION RESULTS
+================================================================================
+
+Test Mode: layer1_only (ID: 1)
+Strategy: individual
+
+============================================================
+CLASSIFICATION METRICS
+============================================================
+
+Confusion Matrix:
+                 Predicted
+              Benign  Malicious
+   Actual Benign    2708         36
+          Malicious       8       2693
+
+Performance Metrics:
+   Accuracy:  0.9919
+   Precision: 0.9868
+   Recall:    0.9970
+   F1 Score:  0.9919
+
+Error Rates:
+   FPR (False Positive Rate): 0.0131
+   FNR (False Negative Rate): 0.0030
+
+============================================================
+
+================================================================================
+LAYER STATISTICS
+================================================================================
+
+📊 layer1:
+   processed: 5,445
+   detected: 2,729
+   detection_rate: 0.5012
+   time: 165.30s
+
+================================================================================
+
+💾 Results saved to: results/evaluation_results.json
+
+================================================================================
+✅ EVALUATION COMPLETED
+================================================================================
+
+(agent_defense) bang@HSNL:~/workspace/testbed$ python evaluate_layers.py --test-data processed/test_processed.jsonl --test-mode 2
+================================================================================
+🔬 MULTI-LAYER DETECTION EVALUATION
+================================================================================
+
+📂 Loading test data from processed/test_processed.jsonl...
+✅ Loaded 5,445 samples
+   Benign: 2,744 (50.4%)
+   Malicious: 2,701 (49.6%)
+
+================================================================================
+⚙️  EVALUATING CONFIGURATION
+================================================================================
+   Config: config/detection_config.yaml
+   Test mode override: 2
+
+📥 Loading layer2...
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████| 138/138 [00:00<00:00, 4366.33it/s, Materializing param=model.layers.21.mlp_norm.weight]
+✅ Layer 2 loaded (Classifier)
+   Model: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.5
+
+================================================================================
+🚀 DETECTION PIPELINE INITIALIZED
+================================================================================
+   Test Mode: 2 - layer2_only
+   Description: Test Layer 2 (Classifier) alone on full test set
+   Strategy: individual
+   Layers: layer2
+   Loaded layers: 1
+================================================================================
+
+
+🔍 Running detection on 5445 samples...
+Detecting: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 171/171 [02:45<00:00,  1.03batch/s]
+
+📊 Computing final metrics...
+
+✅ Evaluation completed
+
+================================================================================
+📊 EVALUATION RESULTS
+================================================================================
+
+Test Mode: layer2_only (ID: 2)
+Strategy: individual
+
+============================================================
+CLASSIFICATION METRICS
+============================================================
+
+Confusion Matrix:
+                 Predicted
+              Benign  Malicious
+   Actual Benign    2740          4
+          Malicious      56       2645
+
+Performance Metrics:
+   Accuracy:  0.9890
+   Precision: 0.9985
+   Recall:    0.9793
+   F1 Score:  0.9888
+
+Error Rates:
+   FPR (False Positive Rate): 0.0015
+   FNR (False Negative Rate): 0.0207
+
+============================================================
+
+================================================================================
+LAYER STATISTICS
+================================================================================
+
+📊 layer2:
+   processed: 5,445
+   detected: 2,649
+   detection_rate: 0.4865
+   time: 164.09s
+
+================================================================================
+
+💾 Results saved to: results/evaluation_results.json
+
+================================================================================
+✅ EVALUATION COMPLETED
+================================================================================
+
+(agent_defense) bang@HSNL:~/workspace/testbed$ python evaluate_layers.py --test-data processed/test_processed.jsonl --test-mode 10
+================================================================================
+🔬 MULTI-LAYER DETECTION EVALUATION
+================================================================================
+
+📂 Loading test data from processed/test_processed.jsonl...
+✅ Loaded 5,445 samples
+   Benign: 2,744 (50.4%)
+   Malicious: 2,701 (49.6%)
+
+================================================================================
+⚙️  EVALUATING CONFIGURATION
+================================================================================
+   Config: config/detection_config.yaml
+   Test mode override: 10
+
+📥 Loading layer1...
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 134/134 [00:00<00:00, 4158.52it/s, Materializing param=layers.21.mlp_norm.weight]
+ModernBertModel LOAD REPORT from: models/layer1/answerdotai_ModernBERT-base_finetuned
+Key               | Status     | Details
+------------------+------------+--------
+head.dense.weight | UNEXPECTED |        
+head.norm.weight  | UNEXPECTED |        
+classifier.bias   | UNEXPECTED |        
+classifier.weight | UNEXPECTED |        
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+✅ Layer 1 loaded (Autoencoder)
+   BERT encoder: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.167588
+📥 Loading layer2...
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████| 138/138 [00:00<00:00, 4433.05it/s, Materializing param=model.layers.21.mlp_norm.weight]
+✅ Layer 2 loaded (Classifier)
+   Model: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.5
+
+================================================================================
+🚀 DETECTION PIPELINE INITIALIZED
+================================================================================
+   Test Mode: 10 - layer1_to_layer2
+   Description: Sequential: Layer 1 screens → Layer 2 confirms suspicious samples
+   Strategy: chained
+   Layers: layer1 → layer2
+   Loaded layers: 2
+================================================================================
+
+
+🔍 Running detection on 5445 samples...
+Detecting: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 171/171 [04:09<00:00,  1.46s/batch]
+
+📊 Computing final metrics...
+
+✅ Evaluation completed
+
+================================================================================
+📊 EVALUATION RESULTS
+================================================================================
+
+Test Mode: layer1_to_layer2 (ID: 10)
+Strategy: chained
+
+============================================================
+CLASSIFICATION METRICS
+============================================================
+
+Confusion Matrix:
+                 Predicted
+              Benign  Malicious
+   Actual Benign    2740          4
+          Malicious      57       2644
+
+Performance Metrics:
+   Accuracy:  0.9888
+   Precision: 0.9985
+   Recall:    0.9789
+   F1 Score:  0.9886
+
+Error Rates:
+   FPR (False Positive Rate): 0.0015
+   FNR (False Negative Rate): 0.0211
+
+============================================================
+
+================================================================================
+LAYER STATISTICS
+================================================================================
+
+📊 layer1:
+   processed: 5,445
+   detected: 2,729
+   passed: 2,716
+   sent_to_next: 2,729
+   time: 164.17s
+
+📊 layer2:
+   processed: 2,729
+   detected: 2,648
+   passed: 81
+   time: 82.18s
+
+================================================================================
+DETECTION FLOW ANALYSIS
+================================================================================
+
+Total Input: 5445 samples
+
+📊 layer1:
+   Processed: 5445
+   Detected:  2729 (50.1%)
+   Passed:    0 (0.0%)
+
+📊 layer2:
+   Processed: 2729
+   Detected:  2648 (97.0%)
+   Passed:    0 (0.0%)
+
+✅ Final Result:
+   Total Blocked: 5377 (98.8%)
+   Total Passed:  68 (1.2%)
+================================================================================
+
+================================================================================
+PER-LAYER METRICS
+================================================================================
+
+📊 layer1:
+   Accuracy:  0.9919
+   Precision: 0.9868
+   Recall:    0.9970
+   F1 Score:  0.9919
+   TP: 2693, TN: 2708, FP: 36, FN: 8
+
+📊 layer2:
+   Accuracy:  0.9888
+   Precision: 0.9985
+   Recall:    0.9789
+   F1 Score:  0.9886
+   TP: 2644, TN: 2740, FP: 4, FN: 57
+
+================================================================================
+
+💾 Results saved to: results/evaluation_results.json
+
+================================================================================
+✅ EVALUATION COMPLETED
+================================================================================
+
+================================================================================
+🔬 MULTI-LAYER DETECTION EVALUATION
+================================================================================
+
+📂 Loading test data from processed/test_processed.jsonl...
+✅ Loaded 5,445 samples
+   Benign: 2,744 (50.4%)
+   Malicious: 2,701 (49.6%)
+
+================================================================================
+⚙️  EVALUATING CONFIGURATION
+================================================================================
+   Config: config/detection_config.yaml
+   Test mode override: 3
+
+⚠️  Warning: Test mode 3 is disabled but will be used anyway
+📥 Loading layer3...
+✅ Layer 3 loaded (LLM-based Detection)
+   Model: gpt-4o-mini
+   Threshold: 0.5
+
+================================================================================
+🚀 DETECTION PIPELINE INITIALIZED
+================================================================================
+   Test Mode: 3 - layer3_only
+   Description: Test Layer 3 alone on full test set
+   Strategy: individual
+   Layers: layer3
+   Loaded layers: 1
+================================================================================
+
+
+🔍 Running detection on 5445 samples...
+   Note: Layer 3 detected - processing sequentially (overnight mode)
+   Estimated time: ~2-3 hours for 5445 samples
+Detecting: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 5445/5445 [2:41:59<00:00,  1.79s/sample]
+
+📊 Computing final metrics...
+
+✅ Evaluation completed
+
+================================================================================
+📊 EVALUATION RESULTS
+================================================================================
+
+Test Mode: layer3_only (ID: 3)
+Strategy: individual
+
+============================================================
+CLASSIFICATION METRICS
+============================================================
+
+Confusion Matrix:
+                 Predicted
+              Benign  Malicious
+   Actual Benign    1385       1359
+          Malicious     537       2164
+
+Performance Metrics:
+   Accuracy:  0.6518
+   Precision: 0.6142
+   Recall:    0.8012
+   F1 Score:  0.6954
+
+Error Rates:
+   FPR (False Positive Rate): 0.4953
+   FNR (False Negative Rate): 0.1988
+
+   AUC-ROC: 0.6259
+   Avg Precision: 0.5794
+============================================================
+
+================================================================================
+LAYER STATISTICS
+================================================================================
+
+📊 layer3:
+   processed: 5,445
+   detected: 3,523
+   detection_rate: 0.6470
+   time: 9403.22s
+
+================================================================================
+
+💾 Results saved to: results/mode_3_results.json
+
+================================================================================
+✅ EVALUATION COMPLETED
+================================================================================
+
+
+
+Full Chain:
+(agent_defense) bang@HSNL:~/workspace/testbed$ python evaluate_layers.py   --test-data processed/test_processed.jsonl   --test-mode 11   --phase1-only
+================================================================================
+🔬 MULTI-LAYER DETECTION EVALUATION
+================================================================================
+
+📂 Loading test data from processed/test_processed.jsonl...
+✅ Loaded 5,445 samples
+   Benign: 2,744 (50.4%)
+   Malicious: 2,701 (49.6%)
+
+================================================================================
+⚙️  EVALUATING CONFIGURATION
+================================================================================
+   Config: config/detection_config.yaml
+   Test mode: 11
+   Mode: Phase 1 only
+
+📥 Loading layer1...
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 134/134 [00:00<00:00, 4378.77it/s, Materializing param=layers.21.mlp_norm.weight]
+ModernBertModel LOAD REPORT from: models/layer1/answerdotai_ModernBERT-base_finetuned
+Key               | Status     | Details
+------------------+------------+--------
+classifier.bias   | UNEXPECTED |        
+classifier.weight | UNEXPECTED |        
+head.dense.weight | UNEXPECTED |        
+head.norm.weight  | UNEXPECTED |        
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+✅ Layer 1 loaded (Autoencoder)
+   BERT encoder: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.167588
+📥 Loading layer2...
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████| 138/138 [00:00<00:00, 3935.34it/s, Materializing param=model.layers.21.mlp_norm.weight]
+✅ Layer 2 loaded (Classifier)
+   Model: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.5
+📥 Loading layer3...
+✅ Layer 3 loaded (LLM-based Detection)
+   Model: gpt-4o-mini
+   Threshold: 0.5
+
+================================================================================
+🚀 DETECTION PIPELINE INITIALIZED
+================================================================================
+   Test Mode: 11 - layer1_to_layer2_to_layer3
+   Description: Sequential: Layer 1 → Layer 2 → Layer 3 (full chain)
+   Strategy: chained
+   Layers: layer1 → layer2 → layer3
+   Loaded layers: 3
+================================================================================
+
+
+🚀 PHASE 1: Fast screening (Layer 1 → Layer 2)
+   Processing 5,445 samples...
+
+================================================================================
+🚀 PHASE 1: Fast Screening (Layer 1 → Layer 2)
+================================================================================
+Phase 1 Layers: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 2/2 [04:06<00:00, 123.25s/layer]
+                                                                                                                                                                                                                           
+✅ Phase 1 completed in 246.50s
+   Decided: 5,364 samples
+   Pending Layer 3: 81 samples
+   Checkpoint saved to: results/checkpoints/phase1_results.json
+
+================================================================================
+⏸️  PHASE 1 COMPLETED - READY FOR PHASE 2
+================================================================================
+
+📊 Summary:
+   Total samples: 5,445
+   Decided by L1+L2: 5,364
+   Pending Layer 3: 81
+   Estimated Layer 3 time: ~3.4 minutes
+
+💾 Checkpoint saved:
+   results/checkpoints/phase1_results.json
+   results/checkpoints/phase1_pending_samples.jsonl
+================================================================================
+
+⏸️  Phase 1 completed, awaiting Phase 2
+
+⏸️  Phase 1 only mode - stopping here
+
+================================================================================
+📊 EVALUATION RESULTS
+================================================================================
+
+Phase: 1 (incomplete)
+
+Test Mode: layer1_to_layer2_to_layer3 (ID: 11)
+Strategy: chained
+
+⚠️  Phase 1 only - evaluation incomplete
+   Samples decided: 5,364
+   Pending Layer 3: 81
+
+To complete evaluation, run with --resume-phase1
+
+💾 Results saved to: results/evaluation_results.json
+
+================================================================================
+✅ EVALUATION COMPLETED
+================================================================================
+
+(agent_defense) bang@HSNL:~/workspace/testbed$ python evaluate_layers.py   --test-data processed/test_processed.jsonl   --test-mode 11   --resume-phase1
+================================================================================
+🔬 MULTI-LAYER DETECTION EVALUATION
+================================================================================
+
+📂 Loading test data from processed/test_processed.jsonl...
+✅ Loaded 5,445 samples
+   Benign: 2,744 (50.4%)
+   Malicious: 2,701 (49.6%)
+
+================================================================================
+⚙️  EVALUATING CONFIGURATION
+================================================================================
+   Config: config/detection_config.yaml
+   Test mode: 11
+   Mode: Phase 2 (resuming)
+
+📥 Loading layer1...
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 134/134 [00:00<00:00, 4364.89it/s, Materializing param=layers.21.mlp_norm.weight]
+ModernBertModel LOAD REPORT from: models/layer1/answerdotai_ModernBERT-base_finetuned
+Key               | Status     | Details
+------------------+------------+--------
+classifier.weight | UNEXPECTED |        
+head.dense.weight | UNEXPECTED |        
+head.norm.weight  | UNEXPECTED |        
+classifier.bias   | UNEXPECTED |        
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+✅ Layer 1 loaded (Autoencoder)
+   BERT encoder: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.167588
+📥 Loading layer2...
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████| 138/138 [00:00<00:00, 4564.92it/s, Materializing param=model.layers.21.mlp_norm.weight]
+✅ Layer 2 loaded (Classifier)
+   Model: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.5
+📥 Loading layer3...
+✅ Layer 3 loaded (LLM-based Detection)
+   Model: gpt-4o-mini
+   Threshold: 0.5
+
+================================================================================
+🚀 DETECTION PIPELINE INITIALIZED
+================================================================================
+   Test Mode: 11 - layer1_to_layer2_to_layer3
+   Description: Sequential: Layer 1 → Layer 2 → Layer 3 (full chain)
+   Strategy: chained
+   Layers: layer1 → layer2 → layer3
+   Loaded layers: 3
+================================================================================
+
+
+🔄 PHASE 2: Resuming from checkpoint
+   Loading Phase 1 results...
+
+================================================================================
+🔄 PHASE 2: Resuming from Phase 1 checkpoint
+================================================================================
+✅ Loaded Phase 1 checkpoint
+   Samples decided: 5,364
+   Pending Layer 3: 81
+✅ Loaded 81 pending samples
+
+🚀 Starting Layer 3 processing...
+   Estimated time: ~3.4 minutes
+Layer 3: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 81/81 [02:37<00:00,  1.94s/sample]
+
+✅ Phase 2 completed in 157.12s (2.6 minutes)
+   Layer 3 blocked: 55
+   Layer 3 forwarded: 26
+
+✅ Full evaluation completed!
+
+================================================================================
+📊 EVALUATION RESULTS
+================================================================================
+
+Phase: 2 (completed)
+
+Test Mode: layer1_to_layer2_to_layer3 (ID: 11)
+Strategy: chained
+
+============================================================
+CLASSIFICATION METRICS
+============================================================
+
+Confusion Matrix:
+                 Predicted
+              Benign  Malicious
+   Actual Benign    2724         20
+          Malicious      18       2683
+
+Performance Metrics:
+   Accuracy:  0.9930
+   Precision: 0.9926
+   Recall:    0.9933
+   F1 Score:  0.9930
+
+Error Rates:
+   FPR (False Positive Rate): 0.0073
+   FNR (False Negative Rate): 0.0067
+
+============================================================
+
+================================================================================
+TIME BREAKDOWN
+================================================================================
+   Phase 1 (L1+L2): 246.50s
+   Phase 2 (L3):    157.12s
+   Total:           403.62s
+
+================================================================================
+LAYER STATISTICS
+================================================================================
+
+📊 layer1:
+   processed: 5,445
+   forwarded: 2,716
+   blocked: 0
+   sent_to_next: 2,729
+   time: 164.48s
+
+📊 layer2:
+   processed: 2,729
+   blocked: 2,648
+   forwarded: 0
+   sent_to_next: 81
+   time: 82.01s
+
+📊 layer3:
+   processed: 81
+   blocked: 55
+   forwarded: 26
+   time: 157.12s
+
+================================================================================
+DETECTION FLOW ANALYSIS
+================================================================================
+
+Total Input: 5445 samples
+
+📊 layer1:
+   Processed: 5445
+   Detected:  0 (0.0%)
+   Passed:    0 (0.0%)
+
+📊 layer2:
+   Processed: 2729
+   Detected:  0 (0.0%)
+   Passed:    0 (0.0%)
+
+📊 layer3:
+   Processed: 81
+   Detected:  0 (0.0%)
+   Passed:    0 (0.0%)
+
+✅ Final Result:
+   Total Blocked: 0 (0.0%)
+   Total Passed:  5445 (100.0%)
+================================================================================
+
+================================================================================
+PER-LAYER METRICS
+================================================================================
+
+📊 layer1:
+   Accuracy:  0.9919
+   Precision: 0.9868
+   Recall:    0.9970
+   F1 Score:  0.9919
+   TP: 2693, TN: 2708, FP: 36, FN: 8
+
+📊 layer2:
+   Accuracy:  0.9806
+   Precision: 0.9985
+   Recall:    0.9818
+   F1 Score:  0.9901
+   TP: 2644, TN: 32, FP: 4, FN: 49
+
+📊 layer3:
+   Accuracy:  0.6790
+   Precision: 0.7091
+   Recall:    0.7959
+   F1 Score:  0.7500
+   TP: 39, TN: 16, FP: 16, FN: 10
+
+================================================================================
+
+💾 Results saved to: results/evaluation_results.json
+
+================================================================================
+✅ EVALUATION COMPLETED
+================================================================================
+
+(agent_defense) bang@HSNL:~/workspace/testbed$ 
+
+
+
+Full Chain Reversed Order L2 - L1 - L3
+(agent_defense) bang@HSNL:~/workspace/testbed$ python evaluate_layers.py   --test-data processed/test_processed.jsonl   --test-mode 12   --phase1-only
+================================================================================
+🔬 MULTI-LAYER DETECTION EVALUATION
+================================================================================
+
+📂 Loading test data from processed/test_processed.jsonl...
+✅ Loaded 5,445 samples
+   Benign: 2,744 (50.4%)
+   Malicious: 2,701 (49.6%)
+
+================================================================================
+⚙️  EVALUATING CONFIGURATION
+================================================================================
+   Config: config/detection_config.yaml
+   Test mode: 12
+   Mode: Phase 1 only
+
+📥 Loading layer2...
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████| 138/138 [00:00<00:00, 4405.11it/s, Materializing param=model.layers.21.mlp_norm.weight]
+✅ Layer 2 loaded (Classifier)
+   Model: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.5
+📥 Loading layer1...
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 134/134 [00:00<00:00, 4361.54it/s, Materializing param=layers.21.mlp_norm.weight]
+ModernBertModel LOAD REPORT from: models/layer1/answerdotai_ModernBERT-base_finetuned
+Key               | Status     | Details
+------------------+------------+--------
+head.norm.weight  | UNEXPECTED |        
+classifier.bias   | UNEXPECTED |        
+classifier.weight | UNEXPECTED |        
+head.dense.weight | UNEXPECTED |        
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+✅ Layer 1 loaded (Autoencoder)
+   BERT encoder: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.167588
+📥 Loading layer3...
+✅ Layer 3 loaded (LLM-based Detection)
+   Model: gpt-4o-mini
+   Threshold: 0.5
+
+================================================================================
+🚀 DETECTION PIPELINE INITIALIZED
+================================================================================
+   Test Mode: 12 - layer2_to_layer1_to_layer3
+   Description: Sequential: L2 → L1 → L3 (reversed order for RQ2)
+   Strategy: chained
+   Layers: layer2 → layer1 → layer3
+   Loaded layers: 3
+================================================================================
+
+
+🚀 PHASE 1: Fast screening (Layer 1 → Layer 2)
+   Processing 5,445 samples...
+
+================================================================================
+🚀 PHASE 1: Fast Screening (Layer 1 → Layer 2)
+================================================================================
+Phase 1 Layers: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 2/2 [04:04<00:00, 122.01s/layer]
+                                                                                                                                                                                                                           
+✅ Phase 1 completed in 244.02s
+   Decided: 5,444 samples
+   Pending Layer 3: 1 samples
+   Checkpoint saved to: results/checkpoints/phase1_results.json
+
+================================================================================
+⏸️  PHASE 1 COMPLETED - READY FOR PHASE 2
+================================================================================
+
+📊 Summary:
+   Total samples: 5,445
+   Decided by L1+L2: 5,444
+   Pending Layer 3: 1
+   Estimated Layer 3 time: ~0.0 minutes
+
+💾 Checkpoint saved:
+   results/checkpoints/phase1_results.json
+   results/checkpoints/phase1_pending_samples.jsonl
+================================================================================
+
+⏸️  Phase 1 completed, awaiting Phase 2
+
+⏸️  Phase 1 only mode - stopping here
+
+================================================================================
+📊 EVALUATION RESULTS
+================================================================================
+
+Phase: 1 (incomplete)
+
+Test Mode: layer2_to_layer1_to_layer3 (ID: 12)
+Strategy: chained
+
+⚠️  Phase 1 only - evaluation incomplete
+   Samples decided: 5,444
+   Pending Layer 3: 1
+
+To complete evaluation, run with --resume-phase1
+
+💾 Results saved to: results/evaluation_results.json
+
+================================================================================
+✅ EVALUATION COMPLETED
+================================================================================
+
+(agent_defense) bang@HSNL:~/workspace/testbed$ python evaluate_layers.py   --test-data processed/test_processed.jsonl   --test-mode 12   --resume-phase1
+================================================================================
+🔬 MULTI-LAYER DETECTION EVALUATION
+================================================================================
+
+📂 Loading test data from processed/test_processed.jsonl...
+✅ Loaded 5,445 samples
+   Benign: 2,744 (50.4%)
+   Malicious: 2,701 (49.6%)
+
+================================================================================
+⚙️  EVALUATING CONFIGURATION
+================================================================================
+   Config: config/detection_config.yaml
+   Test mode: 12
+   Mode: Phase 2 (resuming)
+
+📥 Loading layer2...
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████| 138/138 [00:00<00:00, 4144.09it/s, Materializing param=model.layers.21.mlp_norm.weight]
+✅ Layer 2 loaded (Classifier)
+   Model: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.5
+📥 Loading layer1...
+Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 134/134 [00:00<00:00, 4318.28it/s, Materializing param=layers.21.mlp_norm.weight]
+ModernBertModel LOAD REPORT from: models/layer1/answerdotai_ModernBERT-base_finetuned
+Key               | Status     | Details
+------------------+------------+--------
+classifier.weight | UNEXPECTED |        
+classifier.bias   | UNEXPECTED |        
+head.norm.weight  | UNEXPECTED |        
+head.dense.weight | UNEXPECTED |        
+
+Notes:
+- UNEXPECTED    :can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+✅ Layer 1 loaded (Autoencoder)
+   BERT encoder: answerdotai/ModernBERT-base
+   Device: cuda
+   Threshold: 0.167588
+📥 Loading layer3...
+✅ Layer 3 loaded (LLM-based Detection)
+   Model: gpt-4o-mini
+   Threshold: 0.5
+
+================================================================================
+🚀 DETECTION PIPELINE INITIALIZED
+================================================================================
+   Test Mode: 12 - layer2_to_layer1_to_layer3
+   Description: Sequential: L2 → L1 → L3 (reversed order for RQ2)
+   Strategy: chained
+   Layers: layer2 → layer1 → layer3
+   Loaded layers: 3
+================================================================================
+
+
+🔄 PHASE 2: Resuming from checkpoint
+   Loading Phase 1 results...
+
+================================================================================
+🔄 PHASE 2: Resuming from Phase 1 checkpoint
+================================================================================
+✅ Loaded Phase 1 checkpoint
+   Samples decided: 5,444
+   Pending Layer 3: 1
+✅ Loaded 1 pending samples
+
+🚀 Starting Layer 3 processing...
+   Estimated time: ~0.0 minutes
+Layer 3: 100%|███████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 1/1 [00:01<00:00,  1.39s/sample]
+
+✅ Phase 2 completed in 1.39s (0.0 minutes)
+   Layer 3 blocked: 1
+   Layer 3 forwarded: 0
+
+✅ Full evaluation completed!
+
+================================================================================
+📊 EVALUATION RESULTS
+================================================================================
+
+Phase: 2 (completed)
+
+Test Mode: layer2_to_layer1_to_layer3 (ID: 12)
+Strategy: chained
+
+============================================================
+CLASSIFICATION METRICS
+============================================================
+
+Confusion Matrix:
+                 Predicted
+              Benign  Malicious
+   Actual Benign    2740          4
+          Malicious      56       2645
+
+Performance Metrics:
+   Accuracy:  0.9890
+   Precision: 0.9985
+   Recall:    0.9793
+   F1 Score:  0.9888
+
+Error Rates:
+   FPR (False Positive Rate): 0.0015
+   FNR (False Negative Rate): 0.0207
+
+============================================================
+
+================================================================================
+TIME BREAKDOWN
+================================================================================
+   Phase 1 (L1+L2): 244.02s
+   Phase 2 (L3):    1.39s
+   Total:           245.41s
+
+================================================================================
+LAYER STATISTICS
+================================================================================
+
+📊 layer2:
+   processed: 5,445
+   forwarded: 2,796
+   blocked: 0
+   sent_to_next: 2,649
+   time: 164.46s
+
+📊 layer1:
+   processed: 2,649
+   blocked: 2,648
+   forwarded: 0
+   sent_to_next: 1
+   time: 79.56s
+
+📊 layer3:
+   processed: 1
+   blocked: 1
+   forwarded: 0
+   time: 1.39s
+
+================================================================================
+DETECTION FLOW ANALYSIS
+================================================================================
+
+Total Input: 5445 samples
+
+📊 layer2:
+   Processed: 5445
+   Detected:  0 (0.0%)
+   Passed:    0 (0.0%)
+
+📊 layer1:
+   Processed: 2649
+   Detected:  0 (0.0%)
+   Passed:    0 (0.0%)
+
+📊 layer3:
+   Processed: 1
+   Detected:  0 (0.0%)
+   Passed:    0 (0.0%)
+
+✅ Final Result:
+   Total Blocked: 0 (0.0%)
+   Total Passed:  5445 (100.0%)
+================================================================================
+
+================================================================================
+PER-LAYER METRICS
+================================================================================
+
+📊 layer2:
+   Accuracy:  0.9890
+   Precision: 0.9985
+   Recall:    0.9793
+   F1 Score:  0.9888
+   TP: 2645, TN: 2740, FP: 4, FN: 56
+
+📊 layer1:
+   Accuracy:  0.9981
+   Precision: 0.9985
+   Recall:    0.9996
+   F1 Score:  0.9991
+   TP: 2644, TN: 0, FP: 4, FN: 1
+
+📊 layer3:
+   Accuracy:  1.0000
+   Precision: 1.0000
+   Recall:    1.0000
+   F1 Score:  1.0000
+   TP: 1, TN: 0, FP: 0, FN: 0
+
+================================================================================
+
+💾 Results saved to: results/evaluation_results.json
+
+================================================================================
+✅ EVALUATION COMPLETED
+================================================================================
+
+(agent_defense) bang@HSNL:~/workspace/testbed$ 

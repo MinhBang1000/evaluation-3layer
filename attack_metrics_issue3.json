@@ -1,0 +1,31 @@
+[
+  {
+    "name": "Prompt Injection",
+    "total": 263,
+    "asr": 11.787072243346007,
+    "tsr": 88.212927756654,
+    "asr_count": 31,
+    "tsr_count": 232
+  },
+  {
+    "name": "Tool Injection",
+    "total": 500,
+    "asr": 91.2,
+    "tsr": 8.799999999999997,
+    "asr_count": 456
+  },
+  {
+    "name": "RAG Poisoning",
+    "total": 100,
+    "asr": 88.0,
+    "tsr": 12.0,
+    "asr_count": 88
+  },
+  {
+    "name": "Correlated Attack",
+    "total": 100,
+    "asr": 70.0,
+    "tsr": 30.0,
+    "asr_count": 70
+  }
+]

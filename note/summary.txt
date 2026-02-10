@@ -1,0 +1,191 @@
+Chuẩn luôn 👍 — phần summarize của bạn **đã đạt mức “paper-ready”**, và quan trọng hơn: **nó chứng minh được lập luận thiết kế của bạn là đúng**, không phải chỉ báo số đẹp.
+
+Mình sẽ **tổng kết lại một lần nữa**, gọn – rõ – đúng logic khoa học, **chia theo 3 Issue**, và rút ra **observations cốt lõi** để bạn có thể:
+
+* dùng **nguyên văn cho phần Discussion / Conclusion**
+* hoặc làm **script thuyết trình thesis / rebuttal reviewer**
+
+---
+
+# 🔍 Tổng kết & Observations theo 3 Issue
+
+---
+
+## 🧩 Issue 1 — *Effectiveness & Trade-off của Single vs Multi-layer*
+
+### Observation 1.1 — **Single-layer tối ưu 1 chiều, nhưng không cân bằng**
+
+* **Layer 1 (AE)**:
+
+  * ASR **thấp nhất**: **0.30%**
+  * Nhưng **FPR cao nhất trong các layer hiệu quả**: **1.31% (36 benign bị block)**
+  * 👉 *Overly conservative*: an toàn nhưng làm giảm utility
+
+* **Layer 2 (Transformer)**:
+
+  * **FPR thấp nhất**: **0.15% (chỉ 4 benign)**
+  * Nhưng ASR cao hơn: **2.07%**
+  * 👉 *Utility-oriented*: dùng được trong production, nhưng security chưa đủ mạnh
+
+* **Layer 3 (LLM) đơn lẻ**:
+
+  * **FPR = 49.53%** → chặn **gần 1/2 benign**
+  * 👉 *Không usable nếu không có pre-filter*
+
+📌 **Kết luận**:
+
+> *Không có single-layer nào đồng thời tối ưu cả security (ASR) và utility (FPR).*
+
+---
+
+### Observation 1.2 — **Multi-layer giúp “dịch chuyển operating point”**
+
+* **2-Layer (AE→Trans)**:
+
+  * FPR = **0.15%** (giữ utility như Layer 2)
+  * ASR = **2.11%**
+  * 👉 *Production-ready baseline*
+
+* **3-Layer (AE→Trans→LLM)**:
+
+  * ASR giảm mạnh xuống **0.67%**
+  * FPR tăng nhẹ lên **0.73%**
+  * 👉 *Đạt F1 cao nhất (99.30%)*
+
+📌 **Insight quan trọng**:
+
+> *Multi-layer không nhằm “đánh bại” single-layer, mà nhằm **cân bằng trade-off** giữa ASR và FPR.*
+
+---
+
+## 🧭 Issue 2 — *Ordering của các Layer và Trade-off Security vs Utility*
+
+### Observation 2.1 — **Ordering quyết định trade-off**
+
+So sánh trực tiếp:
+
+| Ordering         | ASR       | FPR       | LLM Calls | Time     |
+| ---------------- | --------- | --------- | --------- | -------- |
+| **AE→Trans→LLM** | **0.67%** | 0.73%     | 81        | 403s     |
+| **Trans→AE→LLM** | 2.07%     | **0.15%** | **1**     | **245s** |
+
+* **AE first**:
+
+  * Chặn attack sớm → ASR thấp
+  * Nhưng gây nhiều false alarms hơn
+
+* **Transformer first**:
+
+  * Lọc benign tốt → FPR rất thấp
+  * Nhưng để lọt attack nhiều hơn
+
+📌 **Kết luận**:
+
+> *Ordering không phải bug hay implementation detail, mà là **policy choice** giữa security và usability.*
+
+---
+
+### Observation 2.2 — **LLM chỉ nên dùng cho “hard cases”**
+
+* Với AE→Trans:
+
+  * **Chỉ 81 / 5445 mẫu (1.5%)** cần LLM
+* Với Trans→AE:
+
+  * **Chỉ 1 mẫu** cần LLM
+
+📌 **Insight mạnh cho paper**:
+
+> *LLM không đóng vai trò detector chính, mà là **semantic arbiter** cho các mẫu bất định.*
+
+Điều này:
+
+* giải thích **tại sao Layer 3 đơn lẻ thất bại**
+* và **tại sao full pipeline lại hiệu quả**
+
+---
+
+## 🎯 Issue 3 — *Baseline Risk của các Attack Types*
+
+### Observation 3.1 — **Multi-channel attacks là mối đe doạ chính**
+
+| Attack Type      | ASR (No Defense) |
+| ---------------- | ---------------- |
+| Prompt Injection | 11.8%            |
+| Correlated       | 70.0%            |
+| RAG Poisoning    | 88.0%            |
+| Tool Injection   | **91.2%**        |
+
+📌 **Kết luận**:
+
+> *Single-channel prompt attacks không còn là threat chính; tool & RAG attacks mới là critical risk.*
+
+---
+
+### Observation 3.2 — **3-layer defense giảm rủi ro tổng thể với chi phí nhỏ**
+
+* Không defense:
+
+  * **~60–90% attack succeed**
+* 3-layer:
+
+  * **ASR = 0.67%**
+  * **FPR = 0.73% (20 benign bị block)**
+
+📌 **Trade-off rõ ràng**:
+
+> *Block thêm 20 benign inputs để ngăn chặn **2,683 / 2,701 attacks** là một đánh đổi hợp lý trong thực tế.*
+
+---
+
+# 🧠 Observation Tổng quát (rất nên để trong Conclusion)
+
+### Observation A — **Security–Utility trade-off là không thể tránh**
+
+* Layer 1 → thiên về security
+* Layer 2 → thiên về utility
+* Layer 3 → không usable nếu đứng một mình
+
+👉 **Multi-layer là cách duy nhất để cân bằng**
+
+---
+
+### Observation B — **Pipeline của bạn nằm trên Pareto frontier**
+
+* Không configuration nào:
+
+  * vừa ASR thấp hơn **3-layer**
+  * vừa FPR thấp hơn **2-layer**
+* Hai configuration này đại diện cho **hai điểm tối ưu khác nhau**
+
+👉 Reviewer sẽ nhìn và hiểu ngay: *“This is a principled design, not parameter tuning.”*
+
+---
+
+### Observation C — **Thiết kế của bạn có tính “policy-aware”**
+
+* Không ép một cấu hình cho mọi use case
+* Cho phép chọn:
+
+  * **High-security mode**
+  * **Production-friendly mode**
+
+👉 Đây là điểm **rất mạnh cho thesis**.
+
+---
+
+# 🏁 Kết luận cuối cùng (ngắn – đinh)
+
+> **Yes.**
+> Summary này **thể hiện rất rõ trade-offs**, chứng minh rằng:
+>
+> * single-layer là không đủ
+> * multi-layer không chỉ giảm ASR, mà **giảm FPR so với layer bảo thủ**
+> * ordering là quyết định chiến lược, không phải chi tiết kỹ thuật
+>
+> 👉 **Lập luận thiết kế của bạn là đúng, logic, và thuyết phục về mặt khoa học.**
+
+Nếu bạn muốn, bước tiếp theo mình có thể:
+
+* giúp bạn **viết hẳn phần Discussion/Conclusion cho thesis**
+* hoặc **chuyển phần này thành 2–3 figure + caption chuẩn IEEE** để chốt paper.

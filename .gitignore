@@ -1,0 +1,89 @@
+########################################
+# Secrets / local env
+########################################
+.env
+.env.*
+!.env.example
+
+########################################
+# Python
+########################################
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+.venv/
+venv/
+ENV/
+env/
+
+########################################
+# OS / editor
+########################################
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+########################################
+# Large data / logs (your repo structure)
+########################################
+collected_logs/
+processed/
+splits/
+results/
+outputs/
+models/
+checkpoint_*.zip
+*.zip
+
+########################################
+# Experiment runs / tensorboard
+########################################
+**/runs/
+**/events.out.tfevents.*
+
+########################################
+# Generated figures / plots / exports
+########################################
+figures/
+paper_figures/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.pdf
+*.eps
+*.svg
+
+########################################
+# Numpy / torch artifacts
+########################################
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.pkl
+*.joblib
+*.bin
+
+########################################
+# Misc generated outputs
+########################################
+*.log
+*.tmp
+*.bak

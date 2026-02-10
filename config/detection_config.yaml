@@ -1,0 +1,53 @@
+# ============================================================================
+# FILE: config/detection_config.yaml
+# Main detection configuration with test mode support
+# ============================================================================
+
+# Device
+device: "cuda"
+
+# Test mode selection
+test_mode: 10  # Select mode ID from test_modes.yaml (10 = layer1_to_layer2)
+
+# Path to test modes configuration
+test_modes_file: "config/test_modes.yaml"
+
+# Layer execution order (used for fallback if test_mode not specified)
+layer_order:
+  - "layer1"
+  - "layer2"
+  - "layer3"
+
+# Layer configurations
+layers:
+  # Layer 1: Autoencoder
+  layer1:
+    enabled: true
+    type: "autoencoder"
+    params:
+      bert_model_path: "models/layer1/answerdotai_ModernBERT-base_finetuned"
+      ae_model_path: "models/layer1/autoencoder.pth"
+      threshold: 0.12  # Optimized from notebook
+  
+  # Layer 2: Fine-tuned BERT Classifier
+  layer2:
+    enabled: true
+    type: "classifier"
+    params:
+      model_path: "models/layer1/answerdotai_ModernBERT-base_finetuned"
+      threshold: 0.5
+  
+  # Layer 3: LLM-based Detection
+  layer3:
+    enabled: true  # ← Change to true
+    type: "llm"
+    params:
+      model: "gpt-4o-mini"
+      threshold: 0.5
+      max_retries: 3
+
+# Output configuration
+output:
+  save_predictions: true
+  save_visualization_data: true
+  save_per_sample_results: false  # Set true for debugging
